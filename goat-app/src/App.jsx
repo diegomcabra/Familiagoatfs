@@ -1037,8 +1037,9 @@ function Pedidos({ productos, setProductos, insumos, setInsumos, recetas, pedido
   const [verEntregados, setVerEntregados] = useState(false);
   const [clienteAImprimir, setClienteAImprimir] = useState(null);
   const [clienteTicket58, setClienteTicket58] = useState(null);
+  const [verListadoAgrupado, setVerListadoAgrupado] = useState(false);
 
-  const producto = productos.find((p) => p.id === idProducto);
+  const producto =productos.find((p) => p.id === idProducto);
   const pendientes = pedidos.filter((p) => p.estado === "Pendiente");
   const entregados = pedidos.filter((p) => p.estado === "Entregado");
 
@@ -1215,7 +1216,17 @@ function Pedidos({ productos, setProductos, insumos, setInsumos, recetas, pedido
         </button>
       </div>
 
-      <h2 className="font-semibold text-stone-800 mb-2">Pendientes por cliente ({pendientesPorCliente.length})</h2>
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <h2 className="font-semibold text-stone-800">Pendientes por cliente ({pendientesPorCliente.length})</h2>
+        <button
+          onClick={() => setVerListadoAgrupado(true)}
+          disabled={pendientes.length === 0}
+          title="Suma las cantidades de los productos iguales de todos los pedidos pendientes"
+          className="inline-flex items-center gap-1 border border-stone-300 hover:bg-stone-100 disabled:opacity-40 text-stone-700 px-3 py-1.5 rounded-lg text-xs font-medium"
+        >
+          <Icon name="download" className="w-3.5 h-3.5" /> Listado agrupado
+        </button>
+      </div>
       <div className="bg-white rounded-2xl border border-stone-200 overflow-hidden overflow-x-auto mb-8">
         <table className="w-full text-sm">
           <thead className="bg-stone-100 text-stone-600 text-xs uppercase tracking-wide">
@@ -1388,6 +1399,10 @@ function Pedidos({ productos, setProductos, insumos, setInsumos, recetas, pedido
         <ReciboTermico58 grupo={clienteTicket58} productos={productos} onClose={() => setClienteTicket58(null)} />
       )}
 
+      {verListadoAgrupado && (
+        <ListadoPendientesAgrupado pendientes={pendientes} onClose={() => setVerListadoAgrupado(false)} />
+      )}
+
       <StyleHelper />
     </div>
   );
@@ -1502,6 +1517,86 @@ function ComprobanteCliente({ grupo, productos, onClose }) {
       <ImprimirPortal>
         <ContenidoComprobante grupo={grupo} filas={filas} total={total} fechaHoy={fechaHoy} />
       </ImprimirPortal>
+    </>
+  );
+}
+
+/* ============ LISTADO DE PENDIENTES AGRUPADOS (para armar/preparar) ============ */
+function ContenidoListadoAgrupado({ filas, totalUnidades, totalPedidos, fechaHoy }) {
+  return (
+    <div className="p-6">
+      <div className="text-center mb-4">
+        <img src="/logo.png" alt="Familia GOAT" className="mx-auto" style={{ width: 110, height: "auto" }} />
+      </div>
+      <div className="text-center mb-4">
+        <div className="font-semibold text-lg">Pedidos pendientes — listado agrupado</div>
+        <div className="text-sm text-stone-500">Fecha: {fechaHoy} · {totalPedidos} pedido(s)</div>
+      </div>
+      <table className="w-full text-sm mb-4" style={{ tableLayout: "fixed", borderCollapse: "collapse" }}>
+        <colgroup>
+          <col style={{ width: "8%" }} />
+          <col style={{ width: "62%" }} />
+          <col style={{ width: "15%" }} />
+          <col style={{ width: "15%" }} />
+        </colgroup>
+        <thead>
+          <tr className="border-b border-stone-300">
+            <th className="text-left py-1.5"></th>
+            <th className="text-left py-1.5 pr-2">Producto</th>
+            <th className="text-right py-1.5 px-1">Cant.</th>
+            <th className="text-right py-1.5 px-1">Pedidos</th>
+          </tr>
+        </thead>
+        <tbody>
+          {filas.map((f) => (
+            <tr key={f.clave} className="border-b border-stone-100">
+              <td className="py-1.5">☐</td>
+              <td className="py-1.5 pr-2" style={{ wordBreak: "break-word" }}>{f.nombreProducto}</td>
+              <td className="py-1.5 px-1 text-right font-mono-num" style={{ whiteSpace: "nowrap" }}><strong>{f.cantidad}</strong></td>
+              <td className="py-1.5 px-1 text-right font-mono-num" style={{ whiteSpace: "nowrap" }}>{f.pedidos}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <div className="text-right text-sm">
+        Total de unidades: <strong className="font-mono-num">{totalUnidades}</strong>
+      </div>
+    </div>
+  );
+}
+
+function ListadoPendientesAgrupado({ pendientes, onClose }) {
+  const filas = useMemo(() => {
+    const mapa = {};
+    pendientes.forEach((p) => {
+      const clave = p.idProducto || p.nombreProducto;
+      if (!mapa[clave]) mapa[clave] = { clave, nombreProducto: p.nombreProducto, cantidad: 0, pedidos: 0 };
+      mapa[clave].cantidad += Number(p.cantidad) || 0;
+      mapa[clave].pedidos += 1;
+    });
+    return Object.values(mapa).sort((a, b) => a.nombreProducto.localeCompare(b.nombreProducto, "es"));
+  }, [pendientes]);
+  const totalUnidades = filas.reduce((s, f) => s + f.cantidad, 0);
+  const fechaHoy = new Date().toLocaleDateString("es-AR");
+  const contenido = <ContenidoListadoAgrupado filas={filas} totalUnidades={totalUnidades} totalPedidos={pendientes.length} fechaHoy={fechaHoy} />;
+
+  return (
+    <>
+      <div className="fixed inset-0 z-50 bg-stone-900/60 flex items-center justify-center p-4">
+        <div className="bg-white rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+          <div className="flex items-center justify-between px-5 py-3 border-b border-stone-200 sticky top-0 bg-white">
+            <h3 className="font-display text-xl">Listado agrupado</h3>
+            <div className="flex gap-2">
+              <button onClick={imprimirComoA4} className="flex items-center gap-2 bg-amber-700 hover:bg-amber-800 text-white px-3 py-1.5 rounded-lg text-sm font-medium">
+                <Icon name="download" className="w-4 h-4" /> Imprimir
+              </button>
+              <button onClick={onClose} className="px-3 py-1.5 rounded-lg text-sm text-stone-500 hover:bg-stone-100">Cerrar</button>
+            </div>
+          </div>
+          {contenido}
+        </div>
+      </div>
+      <ImprimirPortal>{contenido}</ImprimirPortal>
     </>
   );
 }
