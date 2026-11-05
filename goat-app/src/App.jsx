@@ -1516,7 +1516,6 @@ function ContenidoReciboTermico58({ grupo, filas, total, fechaHoy }) {
         <div style={{ fontSize: "10px" }}>Frutos Secos Premium</div>
       </div>
       <div style={linea} />
-      <div>Cliente: {grupo.cliente}</div>
       <div>Fecha: {fechaHoy}</div>
       <div style={linea} />
       {filas.map((f) => (
@@ -1529,7 +1528,8 @@ function ContenidoReciboTermico58({ grupo, filas, total, fechaHoy }) {
       <div style={{ display: "flex", justifyContent: "space-between", fontWeight: "bold", fontSize: "13px" }}>
         <span>TOTAL</span><span>{fmt(total)}</span>
       </div>
-      <div style={{ textAlign: "center", marginTop: 10, fontSize: "10px" }}>¡Gracias por tu compra!</div>
+      <div style={{ textAlign: "center", marginTop: 10, fontSize: "11px", fontWeight: "bold" }}>Alias: familiagoat.ok</div>
+      <div style={{ textAlign: "center", marginTop: 4, fontSize: "10px" }}>¡Gracias por tu compra!</div>
     </div>
   );
 }
