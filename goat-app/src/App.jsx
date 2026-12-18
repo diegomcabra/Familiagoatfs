@@ -1519,55 +1519,31 @@ function ComprobanteCliente({ grupo, productos, onClose }) {
   );
 }
 
-/* ============ LISTADO DE PENDIENTES AGRUPADOS (para armar/preparar) ============ */
+/* ============ LISTADO DE PENDIENTES AGRUPADOS (ticket 58mm, para armar/preparar) ============ */
 function ContenidoListadoAgrupado({ filas, totalUnidades, totalPedidos, fechaHoy, conDetalle }) {
+  const linea = { borderTop: "1px dashed #000", margin: "6px 0" };
   return (
-    <div className="p-6" style={{ fontSize: "18px", color: "#000" }}>
-      <div className="text-center mb-4">
-        <img src="/logo.png" alt="Familia GOAT" className="mx-auto" style={{ width: 150, height: "auto" }} />
+    <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "11px", padding: "6px 4px", width: "100%", color: "#000" }}>
+      <div style={{ textAlign: "center" }}>
+        <div style={{ fontWeight: "bold", fontSize: "13px" }}>FAMILIA GOAT</div>
+        <div style={{ fontSize: "10px" }}>Frutos Secos Premium</div>
       </div>
-      <div className="text-center mb-4">
-        <div className="font-semibold" style={{ fontSize: "26px" }}>Pedidos pendientes — listado agrupado</div>
-        <div className="text-stone-600" style={{ fontSize: "16px" }}>Fecha: {fechaHoy} · {totalPedidos} pedido(s)</div>
-      </div>
-      <table className="w-full mb-4" style={{ tableLayout: "fixed", borderCollapse: "collapse", fontSize: "20px" }}>
-        <colgroup>
-          <col style={{ width: "7%" }} />
-          <col style={{ width: "63%" }} />
-          <col style={{ width: "15%" }} />
-          <col style={{ width: "15%" }} />
-        </colgroup>
-        <thead>
-          <tr className="border-b border-stone-300">
-            <th className="text-left py-2"></th>
-            <th className="text-left py-2 pr-2">Producto</th>
-            <th className="text-right py-2 px-1">Cant.</th>
-            <th className="text-right py-2 px-1">Pedidos</th>
-          </tr>
-        </thead>
-        <tbody>
-          {filas.map((f) => (
-            <React.Fragment key={f.clave}>
-              <tr className={conDetalle ? "" : "border-b border-stone-100"}>
-                <td className="py-2">☐</td>
-                <td className="py-2 pr-2" style={{ wordBreak: "break-word" }}>{f.nombreProducto}</td>
-                <td className="py-2 px-1 text-right font-mono-num" style={{ whiteSpace: "nowrap" }}><strong>{f.cantidad}</strong></td>
-                <td className="py-2 px-1 text-right font-mono-num" style={{ whiteSpace: "nowrap" }}>{f.pedidos}</td>
-              </tr>
-              {conDetalle && (
-                <tr className="border-b border-stone-100">
-                  <td></td>
-                  <td colSpan={3} className="pb-2 pr-2 text-stone-600" style={{ wordBreak: "break-word", fontSize: "15px" }}>
-                    {f.detalle.map((d) => `${d.cliente} ×${d.cantidad}`).join(" · ")}
-                  </td>
-                </tr>
-              )}
-            </React.Fragment>
+      <div style={linea} />
+      <div style={{ fontWeight: "bold" }}>PENDIENTES DE ENTREGA</div>
+      <div>Fecha: {fechaHoy}</div>
+      <div>{totalPedidos} pedido(s)</div>
+      <div style={linea} />
+      {filas.map((f) => (
+        <div key={f.clave} style={{ marginBottom: 5 }}>
+          <div style={{ fontWeight: "bold" }}>{f.cantidad}x {f.nombreProducto}</div>
+          {conDetalle && f.detalle.map((d) => (
+            <div key={d.cliente} style={{ paddingLeft: 8, fontSize: "10px" }}>- {d.cliente} ({d.cantidad})</div>
           ))}
-        </tbody>
-      </table>
-      <div className="text-right" style={{ fontSize: "20px" }}>
-        Total de unidades: <strong className="font-mono-num">{totalUnidades}</strong>
+        </div>
+      ))}
+      <div style={linea} />
+      <div style={{ display: "flex", justifyContent: "space-between", fontWeight: "bold", fontSize: "13px" }}>
+        <span>TOTAL UNID.</span><span>{totalUnidades}</span>
       </div>
     </div>
   );
@@ -1598,23 +1574,25 @@ function ListadoPendientesAgrupado({ pendientes, onClose }) {
   return (
     <>
       <div className="fixed inset-0 z-50 bg-stone-900/60 flex items-center justify-center p-4">
-        <div className="bg-white rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
-          <div className="flex items-center justify-between px-5 py-3 border-b border-stone-200 sticky top-0 bg-white">
+        <div className="bg-white rounded-2xl w-full max-w-xs max-h-[90vh] overflow-y-auto">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-stone-200 sticky top-0 bg-white">
             <div>
-              <h3 className="font-display text-xl">Listado agrupado</h3>
+              <h3 className="font-display text-base">Listado agrupado 58mm</h3>
               <label className="flex items-center gap-1.5 text-xs text-stone-600 cursor-pointer">
                 <input type="checkbox" checked={conDetalle} onChange={(e) => setConDetalle(e.target.checked)} />
-                Mostrar clientes por producto
+                Mostrar clientes
               </label>
             </div>
             <div className="flex gap-2">
-              <button onClick={imprimirComoA4} className="flex items-center gap-2 bg-amber-700 hover:bg-amber-800 text-white px-3 py-1.5 rounded-lg text-sm font-medium">
-                <Icon name="download" className="w-4 h-4" /> Imprimir
+              <button onClick={imprimirComoTicket58} className="flex items-center gap-1 bg-amber-700 hover:bg-amber-800 text-white px-2.5 py-1.5 rounded-lg text-xs font-medium">
+                <Icon name="download" className="w-3.5 h-3.5" /> Imprimir
               </button>
-              <button onClick={onClose} className="px-3 py-1.5 rounded-lg text-sm text-stone-500 hover:bg-stone-100">Cerrar</button>
+              <button onClick={onClose} className="px-2.5 py-1.5 rounded-lg text-xs text-stone-500 hover:bg-stone-100">Cerrar</button>
             </div>
           </div>
-          {contenido}
+          <div className="p-3 bg-stone-100">
+            <div className="bg-white mx-auto shadow-sm" style={{ width: 220 }}>{contenido}</div>
+          </div>
         </div>
       </div>
       <ImprimirPortal>{contenido}</ImprimirPortal>
