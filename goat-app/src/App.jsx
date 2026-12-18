@@ -1522,42 +1522,42 @@ function ComprobanteCliente({ grupo, productos, onClose }) {
 /* ============ LISTADO DE PENDIENTES AGRUPADOS (para armar/preparar) ============ */
 function ContenidoListadoAgrupado({ filas, totalUnidades, totalPedidos, fechaHoy, conDetalle }) {
   return (
-    <div className="p-6">
+    <div className="p-6" style={{ fontSize: "18px", color: "#000" }}>
       <div className="text-center mb-4">
-        <img src="/logo.png" alt="Familia GOAT" className="mx-auto" style={{ width: 110, height: "auto" }} />
+        <img src="/logo.png" alt="Familia GOAT" className="mx-auto" style={{ width: 150, height: "auto" }} />
       </div>
       <div className="text-center mb-4">
-        <div className="font-semibold text-lg">Pedidos pendientes — listado agrupado</div>
-        <div className="text-sm text-stone-500">Fecha: {fechaHoy} · {totalPedidos} pedido(s)</div>
+        <div className="font-semibold" style={{ fontSize: "26px" }}>Pedidos pendientes — listado agrupado</div>
+        <div className="text-stone-600" style={{ fontSize: "16px" }}>Fecha: {fechaHoy} · {totalPedidos} pedido(s)</div>
       </div>
-      <table className="w-full text-sm mb-4" style={{ tableLayout: "fixed", borderCollapse: "collapse" }}>
+      <table className="w-full mb-4" style={{ tableLayout: "fixed", borderCollapse: "collapse" }}>
         <colgroup>
-          <col style={{ width: "8%" }} />
-          <col style={{ width: "62%" }} />
+          <col style={{ width: "7%" }} />
+          <col style={{ width: "63%" }} />
           <col style={{ width: "15%" }} />
           <col style={{ width: "15%" }} />
         </colgroup>
         <thead>
           <tr className="border-b border-stone-300">
-            <th className="text-left py-1.5"></th>
-            <th className="text-left py-1.5 pr-2">Producto</th>
-            <th className="text-right py-1.5 px-1">Cant.</th>
-            <th className="text-right py-1.5 px-1">Pedidos</th>
+            <th className="text-left py-2"></th>
+            <th className="text-left py-2 pr-2">Producto</th>
+            <th className="text-right py-2 px-1">Cant.</th>
+            <th className="text-right py-2 px-1">Pedidos</th>
           </tr>
         </thead>
         <tbody>
           {filas.map((f) => (
             <React.Fragment key={f.clave}>
               <tr className={conDetalle ? "" : "border-b border-stone-100"}>
-                <td className="py-1.5">☐</td>
-                <td className="py-1.5 pr-2" style={{ wordBreak: "break-word" }}>{f.nombreProducto}</td>
-                <td className="py-1.5 px-1 text-right font-mono-num" style={{ whiteSpace: "nowrap" }}><strong>{f.cantidad}</strong></td>
-                <td className="py-1.5 px-1 text-right font-mono-num" style={{ whiteSpace: "nowrap" }}>{f.pedidos}</td>
+                <td className="py-2">☐</td>
+                <td className="py-2 pr-2" style={{ wordBreak: "break-word" }}>{f.nombreProducto}</td>
+                <td className="py-2 px-1 text-right font-mono-num" style={{ whiteSpace: "nowrap" }}><strong>{f.cantidad}</strong></td>
+                <td className="py-2 px-1 text-right font-mono-num" style={{ whiteSpace: "nowrap" }}>{f.pedidos}</td>
               </tr>
               {conDetalle && (
                 <tr className="border-b border-stone-100">
                   <td></td>
-                  <td colSpan={3} className="pb-1.5 pr-2 text-xs text-stone-500" style={{ wordBreak: "break-word" }}>
+                  <td colSpan={3} className="pb-2 pr-2 text-stone-600" style={{ wordBreak: "break-word", fontSize: "15px" }}>
                     {f.detalle.map((d) => `${d.cliente} ×${d.cantidad}`).join(" · ")}
                   </td>
                 </tr>
@@ -1566,7 +1566,7 @@ function ContenidoListadoAgrupado({ filas, totalUnidades, totalPedidos, fechaHoy
           ))}
         </tbody>
       </table>
-      <div className="text-right text-sm">
+      <div className="text-right" style={{ fontSize: "20px" }}>
         Total de unidades: <strong className="font-mono-num">{totalUnidades}</strong>
       </div>
     </div>
