@@ -1194,9 +1194,7 @@ function Pedidos({ productos, setProductos, insumos, setInsumos, recetas, pedido
 
       <div className="bg-white rounded-2xl border border-stone-200 p-5 mb-6 grid md:grid-cols-5 gap-3 items-end">
         <Field label="Producto">
-          <select value={idProducto} onChange={(e) => setIdProducto(e.target.value)} className="input">
-            {productos.map((p) => <option key={p.id} value={p.id}>{p.nombre} (stock: {p.stock})</option>)}
-          </select>
+          <BuscadorProducto productos={productos} value={idProducto} onChange={setIdProducto} />
         </Field>
         <Field label="Cantidad"><input type="number" min="1" value={cantidad} onChange={(e) => setCantidad(e.target.value)} className="input" /></Field>
         <Field label="Cliente"><input value={cliente} onChange={(e) => setCliente(e.target.value)} placeholder="Opcional" className="input" /></Field>
@@ -1522,7 +1520,7 @@ function ComprobanteCliente({ grupo, productos, onClose }) {
 }
 
 /* ============ LISTADO DE PENDIENTES AGRUPADOS (para armar/preparar) ============ */
-function ContenidoListadoAgrupado({ filas, totalUnidades, totalPedidos, fechaHoy }) {
+function ContenidoListadoAgrupado({ filas, totalUnidades, totalPedidos, fechaHoy, conDetalle }) {
   return (
     <div className="p-6">
       <div className="text-center mb-4">
@@ -1549,12 +1547,22 @@ function ContenidoListadoAgrupado({ filas, totalUnidades, totalPedidos, fechaHoy
         </thead>
         <tbody>
           {filas.map((f) => (
-            <tr key={f.clave} className="border-b border-stone-100">
-              <td className="py-1.5">☐</td>
-              <td className="py-1.5 pr-2" style={{ wordBreak: "break-word" }}>{f.nombreProducto}</td>
-              <td className="py-1.5 px-1 text-right font-mono-num" style={{ whiteSpace: "nowrap" }}><strong>{f.cantidad}</strong></td>
-              <td className="py-1.5 px-1 text-right font-mono-num" style={{ whiteSpace: "nowrap" }}>{f.pedidos}</td>
-            </tr>
+            <React.Fragment key={f.clave}>
+              <tr className={conDetalle ? "" : "border-b border-stone-100"}>
+                <td className="py-1.5">☐</td>
+                <td className="py-1.5 pr-2" style={{ wordBreak: "break-word" }}>{f.nombreProducto}</td>
+                <td className="py-1.5 px-1 text-right font-mono-num" style={{ whiteSpace: "nowrap" }}><strong>{f.cantidad}</strong></td>
+                <td className="py-1.5 px-1 text-right font-mono-num" style={{ whiteSpace: "nowrap" }}>{f.pedidos}</td>
+              </tr>
+              {conDetalle && (
+                <tr className="border-b border-stone-100">
+                  <td></td>
+                  <td colSpan={3} className="pb-1.5 pr-2 text-xs text-stone-500" style={{ wordBreak: "break-word" }}>
+                    {f.detalle.map((d) => `${d.cliente} ×${d.cantidad}`).join(" · ")}
+                  </td>
+                </tr>
+              )}
+            </React.Fragment>
           ))}
         </tbody>
       </table>
@@ -1566,26 +1574,39 @@ function ContenidoListadoAgrupado({ filas, totalUnidades, totalPedidos, fechaHoy
 }
 
 function ListadoPendientesAgrupado({ pendientes, onClose }) {
+  const [conDetalle, setConDetalle] = useState(true);
   const filas = useMemo(() => {
     const mapa = {};
     pendientes.forEach((p) => {
       const clave = p.idProducto || p.nombreProducto;
-      if (!mapa[clave]) mapa[clave] = { clave, nombreProducto: p.nombreProducto, cantidad: 0, pedidos: 0 };
-      mapa[clave].cantidad += Number(p.cantidad) || 0;
+      if (!mapa[clave]) mapa[clave] = { clave, nombreProducto: p.nombreProducto, cantidad: 0, pedidos: 0, porCliente: {} };
+      const cant = Number(p.cantidad) || 0;
+      mapa[clave].cantidad += cant;
       mapa[clave].pedidos += 1;
+      const cli = p.cliente || "Sin cliente";
+      mapa[clave].porCliente[cli] = (mapa[clave].porCliente[cli] || 0) + cant;
+    });
+    Object.values(mapa).forEach((f) => {
+      f.detalle = Object.entries(f.porCliente).map(([cliente, cantidad]) => ({ cliente, cantidad }));
     });
     return Object.values(mapa).sort((a, b) => a.nombreProducto.localeCompare(b.nombreProducto, "es"));
   }, [pendientes]);
   const totalUnidades = filas.reduce((s, f) => s + f.cantidad, 0);
   const fechaHoy = new Date().toLocaleDateString("es-AR");
-  const contenido = <ContenidoListadoAgrupado filas={filas} totalUnidades={totalUnidades} totalPedidos={pendientes.length} fechaHoy={fechaHoy} />;
+  const contenido = <ContenidoListadoAgrupado filas={filas} totalUnidades={totalUnidades} totalPedidos={pendientes.length} fechaHoy={fechaHoy} conDetalle={conDetalle} />;
 
   return (
     <>
       <div className="fixed inset-0 z-50 bg-stone-900/60 flex items-center justify-center p-4">
         <div className="bg-white rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
           <div className="flex items-center justify-between px-5 py-3 border-b border-stone-200 sticky top-0 bg-white">
-            <h3 className="font-display text-xl">Listado agrupado</h3>
+            <div>
+              <h3 className="font-display text-xl">Listado agrupado</h3>
+              <label className="flex items-center gap-1.5 text-xs text-stone-600 cursor-pointer">
+                <input type="checkbox" checked={conDetalle} onChange={(e) => setConDetalle(e.target.checked)} />
+                Mostrar clientes por producto
+              </label>
+            </div>
             <div className="flex gap-2">
               <button onClick={imprimirComoA4} className="flex items-center gap-2 bg-amber-700 hover:bg-amber-800 text-white px-3 py-1.5 rounded-lg text-sm font-medium">
                 <Icon name="download" className="w-4 h-4" /> Imprimir
@@ -2027,6 +2048,63 @@ function Row({ label, value, big, accent }) {
     <div className="flex justify-between items-center">
       <span className="text-sm text-stone-600">{label}</span>
       <span className={`font-mono-num ${big ? "text-xl font-semibold" : ""} ${accent ? colors[accent] : ""}`}>{value}</span>
+    </div>
+  );
+}
+
+// Selector de producto con buscador: se escribe para filtrar y se elige de la lista.
+function BuscadorProducto({ productos, value, onChange }) {
+  const [abierto, setAbierto] = useState(false);
+  const [texto, setTexto] = useState("");
+  const ref = useRef(null);
+  const sel = productos.find((p) => p.id === value);
+
+  useEffect(() => {
+    const cerrar = (e) => { if (ref.current && !ref.current.contains(e.target)) setAbierto(false); };
+    document.addEventListener("mousedown", cerrar);
+    document.addEventListener("touchstart", cerrar);
+    return () => { document.removeEventListener("mousedown", cerrar); document.removeEventListener("touchstart", cerrar); };
+  }, []);
+
+  const norm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const filtrados = useMemo(() => {
+    const palabras = norm(texto).split(/\s+/).filter(Boolean);
+    return productos.filter((p) => {
+      const base = norm(`${p.nombre} ${p.categoria || ""}`);
+      return palabras.every((w) => base.includes(w));
+    });
+  }, [productos, texto]);
+
+  const elegir = (p) => { onChange(p.id); setAbierto(false); setTexto(""); };
+
+  return (
+    <div className="relative" ref={ref}>
+      <input
+        value={abierto ? texto : sel ? `${sel.nombre} (stock: ${sel.stock})` : ""}
+        onFocus={() => { setAbierto(true); setTexto(""); }}
+        onChange={(e) => { setTexto(e.target.value); setAbierto(true); }}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && filtrados.length > 0) { e.preventDefault(); elegir(filtrados[0]); }
+          if (e.key === "Escape") setAbierto(false);
+        }}
+        placeholder="Buscar producto…"
+        className="input"
+      />
+      {abierto && (
+        <div className="absolute z-30 left-0 right-0 mt-1 max-h-64 overflow-y-auto bg-white border border-stone-300 rounded-lg shadow-lg">
+          {filtrados.length === 0 && <div className="px-3 py-2 text-sm text-stone-400">Sin resultados</div>}
+          {filtrados.map((p) => (
+            <button
+              type="button"
+              key={p.id}
+              onClick={() => elegir(p)}
+              className={`block w-full text-left px-3 py-2 text-sm hover:bg-amber-50 ${p.id === value ? "bg-amber-100" : ""}`}
+            >
+              {p.nombre} <span className="text-stone-400">(stock: {p.stock})</span>
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
