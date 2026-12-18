@@ -1530,7 +1530,7 @@ function ContenidoListadoAgrupado({ filas, totalUnidades, totalPedidos, fechaHoy
         <div className="font-semibold" style={{ fontSize: "26px" }}>Pedidos pendientes — listado agrupado</div>
         <div className="text-stone-600" style={{ fontSize: "16px" }}>Fecha: {fechaHoy} · {totalPedidos} pedido(s)</div>
       </div>
-      <table className="w-full mb-4" style={{ tableLayout: "fixed", borderCollapse: "collapse" }}>
+      <table className="w-full mb-4" style={{ tableLayout: "fixed", borderCollapse: "collapse", fontSize: "20px" }}>
         <colgroup>
           <col style={{ width: "7%" }} />
           <col style={{ width: "63%" }} />
